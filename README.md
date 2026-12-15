@@ -2,6 +2,8 @@
 
 Plugin gratuito e em português para o OBS Studio: transmita em várias plataformas ao mesmo tempo, com tela vertical para TikTok, Shorts e Reels e o chat de todas elas num painel só. Feito para o OBS 33 no Windows.
 
+Site: [mrkitanox.github.io/OnALL-OBS](https://mrkitanox.github.io/OnALL-OBS/) · [Política de privacidade](https://mrkitanox.github.io/OnALL-OBS/privacidade.html) · [Termos de uso](https://mrkitanox.github.io/OnALL-OBS/termos.html)
+
 | Lives | Chat unificado |
 | --- | --- |
 | ![Painel OnALL OBS](imagens/painel.png) | ![Painel OnALL Chat](imagens/chat.png) |

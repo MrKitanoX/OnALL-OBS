@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidade — OnALL OBS</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+<a class="idioma" href="#english">English</a>
+<h1>Política de privacidade</h1>
+<p>Última atualização: 15 de dezembro de 2026.</p>
+<p>O OnALL OBS (antes chamado MultiLive) é um plugin gratuito e de código aberto para o OBS Studio que roda no seu computador. Não existe servidor do OnALL OBS: o plugin fala diretamente com as plataformas que você conectar, e nada é enviado ao desenvolvedor.</p>
+
+<h2>Serviços da API do YouTube</h2>
+<p>O OnALL OBS usa os <strong>Serviços da API do YouTube</strong>. Ao conectar sua conta do YouTube, você concorda com os <a href="https://www.youtube.com/t/terms">Termos de Serviço do YouTube</a>. O tratamento dos seus dados pelo Google segue a <a href="https://policies.google.com/privacy">Política de Privacidade do Google</a> (<a href="http://www.google.com/policies/privacy">www.google.com/policies/privacy</a>).</p>
+
+<h2>Dados que o plugin acessa</h2>
+<p>Só depois que você conecta uma conta e autoriza o acesso na própria plataforma, o plugin usa as APIs oficiais dela para:</p>
+<ul>
+<li><strong>Conta e canal:</strong> ler o nome e o identificador do canal.</li>
+<li><strong>Live:</strong> ler a chave de transmissão; ler e alterar título, descrição, categoria, tags, idioma e miniatura; no YouTube, criar, iniciar e encerrar transmissões ao vivo e a entrada de vídeo usada por elas.</li>
+<li><strong>Chat da live:</strong> ler as mensagens do chat da sua própria live (nome de quem escreveu, selos e texto), enviar mensagens em seu nome quando você pedir, e apagar mensagens, silenciar ou banir pessoas quando você escolher essas ações.</li>
+</ul>
+<p>O plugin não acessa vídeos antigos, inscritos, estatísticas, dados de pagamento nem dados de outras contas, e não faz nada sem uma ação sua, exceto ler o chat enquanto ele está ligado.</p>
+
+<h2>Onde os dados ficam e por quanto tempo</h2>
+<ul>
+<li><strong>Acessos autorizados (tokens) e chaves de transmissão:</strong> ficam só no seu computador, na pasta de configuração do OBS, protegidos pela criptografia do Windows ligada ao seu usuário. Ficam guardados até você desconectar a conta ou apagar a pasta.</li>
+<li><strong>Mensagens do chat:</strong> ficam só na memória enquanto o OBS está aberto (no máximo as últimas 500) e somem ao fechar o OBS. Não são gravadas em disco.</li>
+<li><strong>Chat na tela:</strong> a página de chat para cenas é servida apenas para o próprio computador (endereço 127.0.0.1), não para a internet.</li>
+<li><strong>Ajustes do plugin:</strong> plataformas, título das lives e preferências ficam na pasta de configuração do OBS.</li>
+</ul>
+<p>O plugin não usa cookies, não coleta estatísticas de uso e não compartilha, vende nem transfere dados para o desenvolvedor ou para terceiros. Os dados vão apenas para a própria plataforma (Twitch, Google/YouTube ou Kick) quando o plugin usa a API dela.</p>
+
+<h2>Uso de dados do Google</h2>
+<p>O uso e a transferência de informações recebidas das APIs do Google seguem a <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de Dados do Usuário dos Serviços de API do Google</a>, incluindo os requisitos de uso limitado. Os dados do YouTube servem apenas para as funções descritas acima.</p>
+
+<h2>Como remover o acesso e apagar os dados</h2>
+<ul>
+<li>No plugin, abra <strong>Configurar › Conta</strong> e clique em <strong>Desconectar</strong>: o acesso é revogado na plataforma e apagado do computador.</li>
+<li>Você também pode retirar a autorização direto na plataforma: <a href="https://security.google.com/settings/security/permissions">página de permissões da Conta do Google</a>, <a href="https://www.twitch.tv/settings/connections">conexões da Twitch</a> ou nas configurações da sua conta Kick.</li>
+<li>Para apagar todo o resto, desinstale o plugin e apague a pasta <code>%APPDATA%\obs-studio\plugin_config\onall-obs</code>.</li>
+</ul>
+
+<h2>Mudanças nesta política</h2>
+<p>Mudanças são publicadas nesta página, com a data no topo.</p>
+
+<h2>Contato</h2>
+<p>Dúvidas sobre privacidade: abra uma conversa em <a href="https://github.com/MrKitanoX/OnALL-OBS/issues">github.com/MrKitanoX/OnALL-OBS/issues</a>.</p>
+
+<hr>
+<section id="english" lang="en">
+<h1>Privacy Policy</h1>
+<p>Last updated: December 15, 2026.</p>
+<p>OnALL OBS (formerly MultiLive) is a free, open-source plugin for OBS Studio that runs on your computer. There is no OnALL OBS server: the plugin talks directly to the platforms you connect, and nothing is sent to the developer.</p>
+<h2>YouTube API Services</h2>
+<p>OnALL OBS uses <strong>YouTube API Services</strong>. By connecting your YouTube account you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. Google's handling of your data is governed by the <a href="http://www.google.com/policies/privacy">Google Privacy Policy</a>.</p>
+<h2>Data the plugin accesses</h2>
+<p>Only after you connect an account and authorize access on the platform itself, the plugin uses its official API to: read your channel name and ID; read your stream key; read and change the title, description, category, tags, language and thumbnail of your live; on YouTube, create, start and end live broadcasts and their video stream; read the live chat of your own live (author name, badges and message text); send chat messages on your behalf when you ask it to; and delete messages, time out or ban users when you choose those actions. It does not access past videos, subscribers, analytics, payment data or other accounts.</p>
+<h2>Storage and retention</h2>
+<p>Authorization tokens and stream keys are stored only on your computer, in the OBS configuration folder, encrypted with Windows (DPAPI) for your user, until you disconnect the account or delete the folder. Chat messages are kept only in memory while OBS is open (at most the last 500) and are discarded when OBS closes; they are never written to disk. The on-screen chat page is served only to your own computer (127.0.0.1). The plugin uses no cookies, collects no usage statistics, and does not share, sell or transfer any data to the developer or third parties. Data goes only to the platform (Twitch, Google/YouTube or Kick) whose API is being used.</p>
+<h2>Google user data</h2>
+<p>OnALL OBS's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<h2>Revoking access and deleting data</h2>
+<p>In the plugin, open <strong>Configurar › Conta</strong> (Settings › Account) and click <strong>Desconectar</strong> (Disconnect): access is revoked on the platform and deleted from your computer. You can also revoke access at the <a href="https://security.google.com/settings/security/permissions">Google security settings page</a>, in <a href="https://www.twitch.tv/settings/connections">Twitch connections</a> or in your Kick account settings. To delete everything else, uninstall the plugin and delete the folder <code>%APPDATA%\obs-studio\plugin_config\onall-obs</code>.</p>
+<h2>Contact</h2>
+<p>Privacy questions: open an issue at <a href="https://github.com/MrKitanoX/OnALL-OBS/issues">github.com/MrKitanoX/OnALL-OBS/issues</a>.</p>
+</section>
+<footer><nav class="rodape"><a href="index.html">Início</a><a href="privacidade.html">Política de privacidade</a><a href="termos.html">Termos de uso</a><a href="https://github.com/MrKitanoX/OnALL-OBS">Código-fonte</a><a href="https://github.com/MrKitanoX/OnALL-OBS/issues">Contato</a></nav></footer>
+</main>
+</body>
+</html>
