@@ -27,7 +27,8 @@ static QString passosDe(const QString &p)
 			"<li>Crie um app com qualquer nome. Em URL de redirecionamento, cole " +
 			volta +
 			".</li>"
-			"<li>Marque as permissões de ler usuário, ler e alterar canal e ler a chave de transmissão.</li>"
+			"<li>Marque as permissões de ler usuário, ler e alterar canal, ler a chave de transmissão e, para o chat, "
+			"escrever no chat, banir usuários e apagar mensagens.</li>"
 			"<li>Copie o <b>Client ID</b> e o <b>Client Secret</b> e cole aqui embaixo.</li>";
 	else
 		itens = "<li>Crie um projeto em <a href='https://console.cloud.google.com/projectcreate'>console.cloud.google.com</a>.</li>"
@@ -134,6 +135,19 @@ PaginaConta::PaginaConta(Contas &contas, QWidget *pai) : QWidget(pai), contas_(c
 	e->addWidget(outroApp_, 0, Qt::AlignLeft);
 	tudo->addWidget(entrada_);
 
+	// O YouTube exige que quem usa a API dele mostre isto ao conectar a conta.
+	avisoYoutube_ = new QLabel(
+		"<span style='color:#A3A6B4'>O OnALL OBS usa os Serviços da API do YouTube. Ao conectar sua conta, você concorda com os "
+		"<a href='https://www.youtube.com/t/terms'>Termos de Serviço do YouTube</a>. Veja a "
+		"<a href='https://policies.google.com/privacy'>Política de Privacidade do Google</a> e a "
+		"<a href='https://mrkitanox.github.io/OnALL-OBS/privacidade.html'>política de privacidade do OnALL OBS</a>. "
+		"Para retirar o acesso, use Desconectar ou a "
+		"<a href='https://security.google.com/settings/security/permissions'>página de permissões do Google</a>.</span>");
+	avisoYoutube_->setWordWrap(true);
+	avisoYoutube_->setOpenExternalLinks(true);
+	avisoYoutube_->setTextInteractionFlags(Qt::TextBrowserInteraction);
+	tudo->addWidget(avisoYoutube_);
+
 	situacao_ = new QLabel;
 	situacao_->setWordWrap(true);
 	situacao_->setTextFormat(Qt::PlainText);
@@ -198,6 +212,7 @@ void PaginaConta::trocarPlataforma(const QString &p)
 	cliente_->setText(c.clientId);
 	segredo_->setText(c.segredo);
 	rotuloSegredo_->setVisible(Contas::pedeSegredo(p));
+	avisoYoutube_->setVisible(p == "youtube");
 	segredo_->setVisible(Contas::pedeSegredo(p));
 	atualizar();
 }

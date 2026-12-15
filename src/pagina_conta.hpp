@@ -32,6 +32,7 @@ private:
 	QLabel *intro_;
 	QPushButton *outroApp_;
 	QLabel *passos_;
+	QLabel *avisoYoutube_;
 	QLabel *nome_;
 	QLabel *rotuloSegredo_;
 	QLineEdit *cliente_;
