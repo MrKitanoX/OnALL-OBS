@@ -1,0 +1,11 @@
+.deps/
+build/
+teste-obs/
+dist/
+apps.json
+__pycache__/
+*.pyc
+# DLL do MultiLive 0.2.1 usada só pelo teste de migração (binário, fica fora do repositório)
+testes/antigo/
+# Site da política de privacidade: publicado à parte, no repositório MrKitanoX/multilive
+site/
