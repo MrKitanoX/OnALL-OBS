@@ -44,6 +44,13 @@ qint64 agora()
 }
 }
 
+static Chat *g_atual = nullptr;
+
+Chat *Chat::atual()
+{
+	return g_atual;
+}
+
 Chat::Chat(Contas &contas, QObject *pai) : QObject(pai), contas_(contas), ponte_(new QObject)
 {
 	for (const QString &p : plataformas())
@@ -62,6 +69,8 @@ Chat::Chat(Contas &contas, QObject *pai) : QObject(pai), contas_(contas), ponte_
 		}
 	});
 	som_ = Config::somDoChat();
+	youtube_ = Config::chatDoYoutube();
+	g_atual = this;
 	for (const QString &p : plataformas())
 		assinatura_[p] = contas_.conta(p).usuario + (temPermissao(p) ? "+" : "-");
 }
@@ -75,8 +84,24 @@ void Chat::ligarSom(bool ligado)
 	emit somMudou(ligado);
 }
 
+void Chat::ligarYoutube(bool ligado)
+{
+	if (youtube_ == ligado)
+		return;
+	youtube_ = ligado;
+	Config::gravarChatDoYoutube(ligado);
+	emit youtubeMudou(ligado);
+	if (!ligado_)
+		return;
+	// Liga ou desliga só o YouTube: a Twitch e o Kick continuam conectados.
+	pararYoutube();
+	iniciar("youtube", geracao_);
+}
+
 Chat::~Chat()
 {
+	if (g_atual == this)
+		g_atual = nullptr;
 	desligar();
 	delete ponte_;
 }
@@ -192,28 +217,59 @@ void Chat::ligar()
 	if (ligado_.exchange(true))
 		return;
 	const int minha = ++geracao_;
-	for (const QString &p : plataformas()) {
-		if (!contas_.conectada(p)) {
-			mudar(p, Estado::Desligado, "Conta não conectada.");
-			continue;
-		}
-		if (!temPermissao(p)) {
-			mudar(p, Estado::SemPermissao);
-			continue;
-		}
-		mudar(p, Estado::Conectando);
+	for (const QString &p : plataformas())
+		iniciar(p, minha);
+}
+
+void Chat::iniciar(const QString &p, int minha)
+{
+	if (!contas_.conectada(p)) {
+		mudar(p, Estado::Desligado, "Conta não conectada.");
+		return;
+	}
+	if (!temPermissao(p)) {
+		mudar(p, Estado::SemPermissao);
+		return;
+	}
+	if (p == "youtube" && !youtube_) {
+		mudar(p, Estado::Desligado,
+		      "Chat do YouTube desligado para poupar a cota da API. Ligue em Configurar › YouTube › Conta.");
+		return;
+	}
+	mudar(p, Estado::Conectando);
+	QMutexLocker l(&trava_);
+	Ligacao &g = ligacoes_[p];
+	g.linha = std::thread([this, p, minha] {
+		if (geracao_ != minha)
+			return;
+		if (p == "twitch")
+			rodarTwitch();
+		else if (p == "youtube")
+			rodarYoutube();
+		else
+			rodarKick();
+	});
+}
+
+void Chat::pararYoutube()
+{
+	++geracaoYoutube_;
+	acordarYoutube_ = true;
+	espera_.notify_all();
+	std::thread linha;
+	{
 		QMutexLocker l(&trava_);
-		Ligacao &g = ligacoes_[p];
-		g.linha = std::thread([this, p, minha] {
-			if (geracao_ != minha)
-				return;
-			if (p == "twitch")
-				rodarTwitch();
-			else if (p == "youtube")
-				rodarYoutube();
-			else
-				rodarKick();
-		});
+		Ligacao &g = ligacoes_["youtube"];
+		if (g.fluxo)
+			g.fluxo->cancelar();
+		linha = std::move(g.linha);
+	}
+	if (linha.joinable())
+		linha.join();
+	{
+		QMutexLocker l(&trava_);
+		ligacoes_["youtube"].fluxo.reset();
+		chatYoutube_.clear();
 	}
 }
 
@@ -559,8 +615,10 @@ bool Chat::youtubeLer(const QString &chatId, QString &pagina, bool &primeira, QS
 void Chat::rodarYoutube()
 {
 	const int minha = geracao_;
+	const int minhaYt = geracaoYoutube_;
 	const int INTERVALO = 10000; // mais rápido que isso o YouTube recusa e gasta cota à toa
-	while (ligado_ && geracao_ == minha) {
+	const auto vivo = [&] { return ligado_ && geracao_ == minha && geracaoYoutube_ == minhaYt; };
+	while (vivo()) {
 		QString erro;
 		QString chatId;
 		acordarYoutube_ = false;
@@ -588,7 +646,7 @@ void Chat::rodarYoutube()
 		QString pagina;
 		bool primeira = true;
 		int falhas = 0;
-		while (ligado_ && geracao_ == minha) {
+		while (vivo()) {
 			const qint64 inicio = agora();
 			if (youtubeLer(chatId, pagina, primeira, erro)) {
 				falhas = 0;

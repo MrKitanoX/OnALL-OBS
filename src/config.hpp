@@ -82,6 +82,9 @@ bool salvarDestinos(const QList<Destino> &destinos);
 // Escolhas do painel de chat (chat.json, valem para todos os perfis).
 bool somDoChat();
 void gravarSomDoChat(bool ligado);
+// O chat do YouTube gasta a cota diária da API (cerca de 1.800 unidades por hora de live): vem desligado.
+bool chatDoYoutube();
+void gravarChatDoYoutube(bool ligado);
 ConfigVertical carregarVertical();
 bool salvarVertical(const ConfigVertical &c);
 QHash<QString, Conta> carregarContas();

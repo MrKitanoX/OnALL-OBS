@@ -187,6 +187,7 @@ static void registrarControleRemoto()
 				return;
 			obs_data_set_bool(r, "ligado", g_chat->ligado());
 			obs_data_set_bool(r, "som", g_chat->som());
+			obs_data_set_bool(r, "youtube", g_chat->youtube());
 			obs_data_set_int(r, "sons_tocados", Som::tocados());
 			OBSDataArrayAutoRelease plats = obs_data_array_create();
 			for (const QString &p : Chat::plataformas()) {
@@ -217,6 +218,11 @@ static void registrarControleRemoto()
 		const bool tem = obs_data_has_user_value(q, "ligado");
 		const bool ligado = obs_data_get_bool(q, "ligado");
 		naInterface([=] { g_chat->ligarSom(tem ? ligado : !g_chat->som()); });
+	});
+	registrar("chat_youtube", [](obs_data_t *q, obs_data_t *, void *) {
+		const bool tem = obs_data_has_user_value(q, "ligado");
+		const bool ligado = obs_data_get_bool(q, "ligado");
+		naInterface([=] { g_chat->ligarYoutube(tem ? ligado : !g_chat->youtube()); });
 	});
 	registrar("chat_reiniciar", [](obs_data_t *, obs_data_t *, void *) {
 		naInterface([] {

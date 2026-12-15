@@ -1,12 +1,16 @@
 #include "pagina_conta.hpp"
 
+#include "chat.hpp"
+#include "config.hpp"
 #include "estilo.hpp"
 #include "plataformas.hpp"
 
+#include <QCheckBox>
 #include <QFormLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QVBoxLayout>
 
 static QString passosDe(const QString &p)
@@ -63,8 +67,26 @@ PaginaConta::PaginaConta(Contas &contas, QWidget *pai) : QWidget(pai), contas_(c
 		atualizar();
 		emit mudou();
 	});
+	chatYoutube_ = new QWidget;
+	auto *cy = new QVBoxLayout(chatYoutube_);
+	cy->setContentsMargins(0, 6, 0, 0);
+	cy->setSpacing(4);
+	lerChat_ = new QCheckBox("Mostrar o chat do YouTube no OnALL Chat");
+	auto *custo = new QLabel("<span style='color:#A3A6B4'>Gasta a cota diária da API do YouTube: cerca de 1.800 unidades por "
+				 "hora de live, e a cota padrão de 10.000 dá umas 5 horas. Quando acaba, só o chat para; a live "
+				 "continua no ar.</span>");
+	custo->setWordWrap(true);
+	cy->addWidget(lerChat_);
+	cy->addWidget(custo);
+	connect(lerChat_, &QCheckBox::toggled, this, [](bool sim) {
+		if (Chat *c = Chat::atual())
+			c->ligarYoutube(sim);
+		else
+			Config::gravarChatDoYoutube(sim);
+	});
 	l->addWidget(nome_);
 	l->addWidget(explica);
+	l->addWidget(chatYoutube_);
 	l->addWidget(sair, 0, Qt::AlignLeft);
 	tudo->addWidget(ligada_);
 
@@ -223,6 +245,12 @@ void PaginaConta::atualizar()
 	ligada_->setVisible(sim);
 	entrada_->setVisible(!sim);
 	nome_->setText("Conectado como " + contas_.conta(plataforma_).nome);
+	chatYoutube_->setVisible(plataforma_ == "youtube");
+	{
+		const Chat *c = Chat::atual();
+		QSignalBlocker b(lerChat_);
+		lerChat_->setChecked(c ? c->youtube() : Config::chatDoYoutube());
+	}
 	const QString nome = Plataformas::porId(plataforma_).nome;
 	const bool pronto = !contas_.app(plataforma_).clientId.isEmpty();
 	const bool cadastro = !pronto || mostrarCadastro_;

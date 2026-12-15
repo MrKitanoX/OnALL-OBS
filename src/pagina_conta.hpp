@@ -33,6 +33,8 @@ private:
 	QPushButton *outroApp_;
 	QLabel *passos_;
 	QLabel *avisoYoutube_;
+	QWidget *chatYoutube_; // caixa para ler o chat do YouTube, com a explicação da cota
+	QCheckBox *lerChat_;
 	QLabel *nome_;
 	QLabel *rotuloSegredo_;
 	QLineEdit *cliente_;

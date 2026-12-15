@@ -57,6 +57,9 @@ public:
 	// Som a cada mensagem nova (fica guardado entre aberturas do OBS).
 	bool som() const { return som_; }
 	void ligarSom(bool ligado);
+	bool youtube() const { return youtube_; } // ler o chat do YouTube (gasta cota da API)
+	void ligarYoutube(bool ligado);
+	static Chat *atual(); // o chat do plugin, para as telas de configuração
 	Estado estado(const QString &plataforma) const;
 	QString detalhe(const QString &plataforma) const;
 
@@ -72,6 +75,7 @@ public:
 
 signals:
 	void somMudou(bool ligado);
+	void youtubeMudou(bool ligado);
 	void chegou(const MensagemChat &m);
 	void sumiu(const QString &plataforma, const QString &id);
 	void limpou(const QString &plataforma, const QString &autorId); // mensagens de quem foi silenciado
@@ -88,6 +92,8 @@ private:
 	};
 
 	void rodarTwitch();
+	void iniciar(const QString &p, int minha);
+	void pararYoutube();
 	void rodarYoutube();
 	void rodarKick();
 	bool twitchSessao(QString &erro);
@@ -110,6 +116,7 @@ private:
 	std::map<QString, Ligacao> ligacoes_; // Ligacao não copia (thread)
 	QList<MensagemChat> recentes_;
 	bool som_ = false;
+	bool youtube_ = false;
 	qint64 ultimoSom_ = 0;
 	QHash<QString, QString> assinatura_; // conta e permissão de cada plataforma
 	QString chatYoutube_;      // liveChatId da transmissão ativa
@@ -117,6 +124,7 @@ private:
 	QString chaveKick_;        // chave do Pusher usada pelo site do Kick
 	std::atomic<bool> ligado_{false};
 	std::atomic<int> geracao_{0}; // muda a cada desligar: threads velhas param
+	std::atomic<int> geracaoYoutube_{0}; // muda ao desligar só o chat do YouTube
 	std::mutex esperaTrava_;
 	std::condition_variable espera_;
 	std::atomic<bool> acordarYoutube_{false};

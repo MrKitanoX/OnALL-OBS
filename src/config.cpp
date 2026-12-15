@@ -298,6 +298,18 @@ void Config::gravarSomDoChat(bool ligado)
 	gravar(caminhoGlobal("chat.json"), o);
 }
 
+bool Config::chatDoYoutube()
+{
+	return ler(caminhoGlobal("chat.json"))["youtube"].toBool(false);
+}
+
+void Config::gravarChatDoYoutube(bool ligado)
+{
+	QJsonObject o = ler(caminhoGlobal("chat.json"));
+	o["youtube"] = ligado;
+	gravar(caminhoGlobal("chat.json"), o);
+}
+
 ConfigVertical Config::carregarVertical()
 {
 	const QJsonObject o = ler(caminhoGlobal("vertical.json"));

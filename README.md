@@ -62,7 +62,7 @@ O painel **OnALL Chat** junta numa lista só as mensagens da Twitch, do YouTube 
 - **Moderar:** clique com o botão direito numa mensagem para responder, apagar, silenciar por 10 minutos ou banir.
 - **Chat na tela:** o botão **Na tela** põe a fonte "Chat do OnALL" na cena atual. O endereço é `http://127.0.0.1:17565/chat`. Com `?segundos=20`, cada mensagem some depois de 20 segundos. Com `?max=10`, mostra no máximo 10.
 - **Contas conectadas antes da versão 0.2.0:** o chat pede mais permissões. Desconecte e entre de novo em **Configurar › Conta**.
-- **YouTube:** o chat aparece quando a live está no ar. Ler o chat gasta cerca de 1.800 unidades por hora da cota diária de 10.000 da API do YouTube. Enviar uma mensagem gasta 20, e banir gasta 200.
+- **YouTube:** o chat do YouTube vem **desligado**, porque gasta a cota diária da API: cerca de 1.800 unidades por hora de live, de um total de 10.000. Para ligar, marque **Mostrar o chat do YouTube no OnALL Chat** em **Configurar › YouTube › Conta**. Com ele ligado, o chat aparece quando a live está no ar. Enviar uma mensagem gasta 20 unidades, e banir gasta 200. Quando a cota acaba, só o chat para; a live continua.
 - **Kick:** enviar e moderar usam a API oficial. Para ler, o Kick não oferece API sem servidor na internet, então o plugin usa o mesmo canal público que o site do Kick usa. Se o Kick mudar esse canal, a leitura pode parar até uma atualização do plugin.
 
 ## Bom saber
@@ -76,7 +76,7 @@ O painel **OnALL Chat** junta numa lista só as mensagens da Twitch, do YouTube 
 
 ## Stream Deck e programas externos
 
-Pelo obs-websocket, use `CallVendorRequest` com `vendorName: "onall"`. Pedidos: `estado`, `iniciar_todas`, `parar_todas`, `iniciar` e `parar` (com `id`), `definir_info` (`id`, `titulo`, `todas`), `ativar_vertical`, `copiar_cena`, `gravar_vertical`, `replay_vertical`, `salvar_clipe`. Chat: `chat_estado` (estado e últimas mensagens), `chat_enviar` (`texto`, e `plataformas` separadas por vírgula, vazio para todas), `chat_som` (`ligado`: true ou false; sem o campo, inverte), `chat_moderar` (`plataforma`, `id`, `autor_id`, `acao`: `apagar`, `silenciar` ou `banir`) e `chat_reiniciar`.
+Pelo obs-websocket, use `CallVendorRequest` com `vendorName: "onall"`. Pedidos: `estado`, `iniciar_todas`, `parar_todas`, `iniciar` e `parar` (com `id`), `definir_info` (`id`, `titulo`, `todas`), `ativar_vertical`, `copiar_cena`, `gravar_vertical`, `replay_vertical`, `salvar_clipe`. Chat: `chat_estado` (estado e últimas mensagens), `chat_enviar` (`texto`, e `plataformas` separadas por vírgula, vazio para todas), `chat_som` (`ligado`: true ou false; sem o campo, inverte), `chat_youtube` (liga ou desliga o chat do YouTube, do mesmo jeito), `chat_moderar` (`plataforma`, `id`, `autor_id`, `acao`: `apagar`, `silenciar` ou `banir`) e `chat_reiniciar`.
 
 ## Licença
 

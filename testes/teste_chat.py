@@ -85,7 +85,16 @@ def principal():
     with Obs() as o:
         ok(esperar(lambda: estados(o).get("twitch") == CONECTADO and estados(o).get("kick") == CONECTADO),
            f"Twitch e Kick conectam sozinhos ao abrir o OBS -> {estados(o)}")
+        # O chat do YouTube vem desligado (gasta a cota da API): nenhuma chamada ao YouTube até a pessoa ligar.
+        time.sleep(3)
+        ok(estados(o).get("youtube") == DESL and chat(o).get("youtube") is False,
+           "YouTube: chat desligado por padrão -> %s" % estados(o).get("youtube"))
+        yt = [p for p in api.pedidos if "liveBroadcasts" in p[2] or "liveChat" in p[2]]
+        ok(not yt, f"YouTube desligado não gasta cota ({len(yt)} chamadas)")
+        o.ml("chat_youtube", ligado=True)
         ok(esperar(lambda: estados(o).get("youtube") == ESPERANDO), "YouTube espera a live começar -> %s" % estados(o).get("youtube"))
+        ok(chat(o).get("youtube") is True and esperar(lambda: estados(o).get("twitch") == CONECTADO),
+           "ligar o YouTube fica gravado e a Twitch continua conectada")
         ins = [i["type"] for i in api.est["inscricoes"]]
         ok(sorted(ins) == sorted(["channel.chat.message", "channel.chat.message_delete", "channel.chat.clear_user_messages"]),
            f"Twitch: inscrições no EventSub {ins}")
@@ -186,6 +195,13 @@ def principal():
         # Live do YouTube acaba
         api.est["yt_ativa"] = False
         ok(esperar(lambda: estados(o).get("youtube") == ESPERANDO, 20), "YouTube: fim da live volta a esperar")
+        ws_antes = sum(1 for p in api.pedidos if p[0] == "WS")
+        o.ml("chat_youtube", ligado=False)
+        ok(esperar(lambda: estados(o).get("youtube") == DESL, 10), "YouTube: desligar a caixa para só o chat do YouTube")
+        time.sleep(2)
+        ok(estados(o).get("twitch") == CONECTADO and estados(o).get("kick") == CONECTADO
+           and sum(1 for p in api.pedidos if p[0] == "WS") == ws_antes,
+           "Twitch e Kick continuam conectados sem reconectar")
         ouv.vivo = False
         c = o.fechar(); ok(c == 0, f"OBS fecha com o chat conectado (código {c})")
 
