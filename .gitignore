@@ -9,3 +9,5 @@ __pycache__/
 testes/antigo/
 # Site da política de privacidade: publicado à parte, no repositório MrKitanoX/multilive
 site/
+# Pedido de cota do YouTube: tem dados pessoais
+pedido-cota-youtube/
