@@ -1,5 +1,6 @@
 #include "previa.hpp"
 
+#include "transformar.hpp"
 #include "vertical.hpp"
 
 #include <obs-module.h>
@@ -72,14 +73,17 @@ void Cena::ajustar(obs_sceneitem_t *item, Ajuste a)
 		return;
 	const float w = (float)ovi.base_width, h = (float)ovi.base_height;
 
-	if (a == Ajuste::Centralizar) {
+	if (a == Ajuste::Centralizar || a == Ajuste::CentralizarHorizontal || a == Ajuste::CentralizarVertical) {
+		obs_sceneitem_force_update_transform(item);
 		matrix4 m;
 		obs_sceneitem_get_box_transform(item, &m);
 		const vec3 meio = pontoDaCaixa(m, 0.5f, 0.5f);
 		vec2 pos;
 		obs_sceneitem_get_pos(item, &pos);
-		pos.x += w / 2 - meio.x;
-		pos.y += h / 2 - meio.y;
+		if (a != Ajuste::CentralizarVertical)
+			pos.x += w / 2 - meio.x;
+		if (a != Ajuste::CentralizarHorizontal)
+			pos.y += h / 2 - meio.y;
 		obs_sceneitem_set_pos(item, &pos);
 		return;
 	}
@@ -95,7 +99,9 @@ void Cena::ajustar(obs_sceneitem_t *item, Ajuste a)
 		t.bounds_type = OBS_BOUNDS_NONE;
 		t.crop_to_bounds = false;
 	} else {
-		t.bounds_type = a == Ajuste::Preencher ? OBS_BOUNDS_SCALE_OUTER : OBS_BOUNDS_SCALE_INNER;
+		t.bounds_type = a == Ajuste::Preencher ? OBS_BOUNDS_SCALE_OUTER
+				: a == Ajuste::Esticar ? OBS_BOUNDS_STRETCH
+						       : OBS_BOUNDS_SCALE_INNER;
 		t.crop_to_bounds = a == Ajuste::Preencher;
 		vec2_set(&t.bounds, w, h);
 	}
@@ -333,6 +339,8 @@ void Previa::mousePressEvent(QMouseEvent *e)
 	obs_sceneitem_get_scale(item_, &escala0_);
 	obs_sceneitem_get_bounds(item_, &caixa0_);
 	obs_sceneitem_get_box_transform(item_, &matriz0_);
+	obs_sceneitem_get_crop(item_, &recorte0_);
+	recortando_ = alca_ >= 0 && (e->modifiers() & Qt::AltModifier);
 }
 
 void Previa::mouseMoveEvent(QMouseEvent *e)
@@ -345,6 +353,8 @@ void Previa::mouseMoveEvent(QMouseEvent *e)
 		const bool livre = e->modifiers() & Qt::ControlModifier;
 		if (alca_ < 0)
 			arrastar(ponto, enc, livre);
+		else if (recortando_)
+			Transformar::recortarPorAlca(item_, alca_, matriz0_, pos0_, recorte0_, ponto);
 		else
 			redimensionar(ponto, e->modifiers() & Qt::ShiftModifier);
 		return;
@@ -359,6 +369,7 @@ void Previa::mouseMoveEvent(QMouseEvent *e)
 void Previa::mouseReleaseEvent(QMouseEvent *)
 {
 	movendo_ = false;
+	recortando_ = false;
 	item_ = nullptr;
 }
 
@@ -440,6 +451,24 @@ void Previa::keyPressEvent(QKeyEvent *e)
 	OBSSceneItem item = Cena::selecionado();
 	if (!item || obs_sceneitem_locked(item)) {
 		QWidget::keyPressEvent(e);
+		return;
+	}
+	// Os mesmos atalhos do OBS: Ctrl+E editar, Ctrl+R redefinir, Ctrl+Shift+C/V copiar e colar a transformação.
+	const auto mods = e->modifiers() & (Qt::ControlModifier | Qt::ShiftModifier | Qt::AltModifier);
+	if (mods == Qt::ControlModifier && e->key() == Qt::Key_E) {
+		emit editarPedido();
+		return;
+	}
+	if (mods == Qt::ControlModifier && e->key() == Qt::Key_R) {
+		Transformar::redefinir(item);
+		return;
+	}
+	if (mods == (Qt::ControlModifier | Qt::ShiftModifier) && e->key() == Qt::Key_C) {
+		Transformar::copiar(item);
+		return;
+	}
+	if (mods == (Qt::ControlModifier | Qt::ShiftModifier) && e->key() == Qt::Key_V) {
+		Transformar::colar(item);
 		return;
 	}
 	vec2 pos;

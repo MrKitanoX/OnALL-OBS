@@ -179,6 +179,11 @@ class H(BaseHTTPRequestHandler):
         self.close_connection = True
 
     def rota(self, m, a, q, c):
+        # ---- versão nova no GitHub
+        if a == "api.github.com/repos/MrKitanoX/OnALL-OBS/releases/latest":
+            if "gh_tag" not in est: return self.sai(404, {"message": "Not Found"})
+            return self.sai(200, {"tag_name": est["gh_tag"], "html_url": est.get("gh_url",
+                                  "https://github.com/MrKitanoX/OnALL-OBS/releases/tag/" + est["gh_tag"])})
         # ---- logins
         if a == "id.twitch.tv/oauth2/device":
             est.setdefault("escopos_pedidos", {})["twitch"] = c.get("scopes", "")

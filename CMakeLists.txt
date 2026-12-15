@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(onall-obs VERSION 0.3.2 LANGUAGES CXX RC)
+project(onall-obs VERSION 0.3.3 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF) # o projeto não usa módulos C++20
 set(CMAKE_CXX_STANDARD 20)

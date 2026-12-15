@@ -34,6 +34,7 @@ private:
 	void menuAdicionarFonte();
 	void menuFonte(const QPoint &global);
 	void moverFonte(int ordem);
+	void editarTransformacao(obs_sceneitem_t *item);
 	void removerFonte();
 	void abrirConfig();
 	void desativar();

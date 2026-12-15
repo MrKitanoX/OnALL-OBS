@@ -1,10 +1,13 @@
 #include "painel_lives.hpp"
 
+#include "atualizacao.hpp"
 #include "estilo.hpp"
 #include "janela_destino.hpp"
 #include "plataformas.hpp"
 
+#include <QDesktopServices>
 #include <QFrame>
+#include <QUrl>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
@@ -63,6 +66,36 @@ PainelLives::PainelLives(Gerente *g, QWidget *pai) : QWidget(pai), g_(g)
 	connect(mais, &QPushButton::clicked, this, [this] { abrirCadastro({}); });
 	topo->addWidget(mais, 0, Qt::AlignTop);
 	tudo->addLayout(topo);
+
+	// Versão nova no GitHub: um aviso com Baixar e um X para "agora não".
+	aviso_ = new QFrame;
+	aviso_->setObjectName("mlAviso");
+	auto *av = new QHBoxLayout(aviso_);
+	av->setContentsMargins(10, 8, 6, 8);
+	av->setSpacing(8);
+	avisoTexto_ = new QLabel;
+	avisoTexto_->setWordWrap(true);
+	auto *baixar = new QPushButton("Baixar");
+	baixar->setObjectName("mlPrincipal");
+	connect(baixar, &QPushButton::clicked, this, [] {
+		if (Atualizacao *a = Atualizacao::atual(); a && !a->endereco().isEmpty())
+			QDesktopServices::openUrl(QUrl(a->endereco()));
+	});
+	auto *fechar = new QPushButton("✕");
+	fechar->setObjectName("mlAvisoFechar");
+	fechar->setToolTip("Agora não (avisa de novo na próxima versão)");
+	fechar->setCursor(Qt::PointingHandCursor);
+	connect(fechar, &QPushButton::clicked, this, [] {
+		if (Atualizacao *a = Atualizacao::atual())
+			a->ignorar();
+	});
+	av->addWidget(avisoTexto_, 1);
+	av->addWidget(baixar, 0, Qt::AlignVCenter);
+	av->addWidget(fechar, 0, Qt::AlignTop);
+	tudo->addWidget(aviso_);
+	if (Atualizacao *a = Atualizacao::atual())
+		connect(a, &Atualizacao::mudou, this, &PainelLives::mostrarAtualizacao);
+	mostrarAtualizacao();
 
 	auto *rolagem = new QScrollArea;
 	rolagem->setObjectName("mlRolagem");
@@ -377,4 +410,13 @@ void PainelLives::abrirMenu(const QString &id, QWidget *origem)
 		if (q.clickedButton() == sim)
 			g_->remover(id);
 	}
+}
+
+void PainelLives::mostrarAtualizacao()
+{
+	const Atualizacao *a = Atualizacao::atual();
+	const QString v = a ? a->versao() : QString();
+	aviso_->setVisible(!v.isEmpty());
+	avisoTexto_->setText("<b>OnALL OBS " + v.toHtmlEscaped() +
+			     " disponível.</b><br>Feche o OBS e rode o instalador novo. Suas contas e ajustes continuam.");
 }

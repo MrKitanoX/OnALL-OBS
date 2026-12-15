@@ -1,5 +1,6 @@
 #pragma once
 #include <QHash>
+#include <QJsonObject>
 #include <QList>
 #include <QMap>
 #include <QString>
@@ -84,6 +85,9 @@ bool somDoChat();
 void gravarSomDoChat(bool ligado);
 // O chat do YouTube gasta a cota diária da API (cerca de 1.800 unidades por hora de live): vem desligado.
 bool chatDoYoutube();
+// Aviso de versão nova: última consulta ao GitHub e a versão que a pessoa mandou ignorar.
+QJsonObject lerAtualizacao();
+void gravarAtualizacao(const QJsonObject &o);
 void gravarChatDoYoutube(bool ligado);
 ConfigVertical carregarVertical();
 bool salvarVertical(const ConfigVertical &c);

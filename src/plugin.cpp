@@ -1,8 +1,11 @@
 // OnALL OBS - multistream, tela vertical e chat unificado para o OBS Studio, em português.
 // Licença: GPL-2.0-or-later
+#include "atualizacao.hpp"
 #include "chat.hpp"
 #include "config.hpp"
+#include "previa.hpp"
 #include "som.hpp"
+#include "transformar.hpp"
 #include "encoders.hpp"
 #include "overlay.hpp"
 #include "painel_chat.hpp"
@@ -27,6 +30,7 @@ static Gerente *g_gerente = nullptr;
 static PainelVertical *g_vertical = nullptr;
 static PainelLives *g_lives = nullptr;
 static Chat *g_chat = nullptr;
+static Atualizacao *g_atualizacao = nullptr;
 static Overlay *g_overlay = nullptr;
 static PainelChat *g_painelChat = nullptr;
 
@@ -168,6 +172,9 @@ static void pedidoEstado(obs_data_t *, obs_data_t *r, void *)
 		obs_data_set_bool(r, "vertical_ativa", g_gerente->vertical().ativa());
 		obs_data_set_bool(r, "vertical_gravando", g_gerente->vertical().gravando());
 		obs_data_set_bool(r, "vertical_replay", g_gerente->vertical().replayAtivo());
+		obs_data_set_string(r, "versao", ONALL_VERSAO);
+		obs_data_set_string(r, "versao_nova", g_atualizacao ? g_atualizacao->versao().toUtf8().constData() : "");
+		obs_data_set_string(r, "versao_nova_url", g_atualizacao ? g_atualizacao->endereco().toUtf8().constData() : "");
 	});
 }
 
@@ -223,6 +230,12 @@ static void registrarControleRemoto()
 		const bool tem = obs_data_has_user_value(q, "ligado");
 		const bool ligado = obs_data_get_bool(q, "ligado");
 		naInterface([=] { g_chat->ligarYoutube(tem ? ligado : !g_chat->youtube()); });
+	});
+	registrar("atualizacao_ignorar", [](obs_data_t *, obs_data_t *, void *) {
+		naInterface([] {
+			if (g_atualizacao)
+				g_atualizacao->ignorar();
+		});
 	});
 	registrar("chat_reiniciar", [](obs_data_t *, obs_data_t *, void *) {
 		naInterface([] {
@@ -295,6 +308,101 @@ static void registrarControleRemoto()
 			obs_data_set_string(r, "uuid", uuid.toUtf8().constData());
 		});
 	});
+	// Transformar uma fonte da cena vertical atual, pelo nome: girar, espelhar, centralizar, recortar...
+	registrar("vertical_transformar", [](obs_data_t *q, obs_data_t *r, void *) {
+		const QString nome = QString::fromUtf8(obs_data_get_string(q, "fonte"));
+		const QString acao = QString::fromUtf8(obs_data_get_string(q, "acao"));
+		obs_data_t *dados = q; // naInterface espera terminar, então o pedido continua válido
+		naInterface([=] {
+			OBSSceneItem item;
+			for (const OBSSceneItem &i : Cena::itens())
+				if (QString::fromUtf8(obs_source_get_name(obs_sceneitem_get_source(i))) == nome)
+					item = i;
+			if (!item) {
+				obs_data_set_string(r, "erro", "fonte não está na cena vertical");
+				return;
+			}
+			bool ok = true;
+			if (acao == "girar_horario")
+				Transformar::girar(item, 90);
+			else if (acao == "girar_anti_horario")
+				Transformar::girar(item, -90);
+			else if (acao == "girar_180")
+				Transformar::girar(item, 180);
+			else if (acao == "espelhar_horizontal")
+				Transformar::espelhar(item, true);
+			else if (acao == "espelhar_vertical")
+				Transformar::espelhar(item, false);
+			else if (acao == "redefinir")
+				Transformar::redefinir(item);
+			else if (acao == "copiar")
+				Transformar::copiar(item);
+			else if (acao == "colar")
+				Transformar::colar(item);
+			else if (acao == "encaixar")
+				Cena::ajustar(item, Cena::Ajuste::Encaixar);
+			else if (acao == "esticar")
+				Cena::ajustar(item, Cena::Ajuste::Esticar);
+			else if (acao == "preencher")
+				Cena::ajustar(item, Cena::Ajuste::Preencher);
+			else if (acao == "original")
+				Cena::ajustar(item, Cena::Ajuste::Original);
+			else if (acao == "centralizar")
+				Cena::ajustar(item, Cena::Ajuste::Centralizar);
+			else if (acao == "centralizar_vertical")
+				Cena::ajustar(item, Cena::Ajuste::CentralizarVertical);
+			else if (acao == "centralizar_horizontal")
+				Cena::ajustar(item, Cena::Ajuste::CentralizarHorizontal);
+			else if (acao == "definir") {
+				// Os mesmos campos da janela "Editar transformação"; o que não vier fica como está.
+				Transformar::Valores v = Transformar::ler(item);
+				auto num = [&](const char *k, float &alvo) {
+					if (obs_data_has_user_value(dados, k))
+						alvo = (float)obs_data_get_double(dados, k);
+				};
+				auto inteiro = [&](const char *k, int &alvo) {
+					if (obs_data_has_user_value(dados, k))
+						alvo = (int)obs_data_get_int(dados, k);
+				};
+				num("x", v.pos.x);
+				num("y", v.pos.y);
+				num("rotacao", v.rot);
+				num("largura", v.tamanho.x);
+				num("altura", v.tamanho.y);
+				num("caixa_largura", v.tamanhoCaixa.x);
+				num("caixa_altura", v.tamanhoCaixa.y);
+				inteiro("recorte_esquerda", v.recorte.left);
+				inteiro("recorte_direita", v.recorte.right);
+				inteiro("recorte_cima", v.recorte.top);
+				inteiro("recorte_baixo", v.recorte.bottom);
+				if (obs_data_has_user_value(dados, "alinhamento"))
+					v.alinhamento = (uint32_t)obs_data_get_int(dados, "alinhamento");
+				if (obs_data_has_user_value(dados, "caixa"))
+					v.caixa = (obs_bounds_type)obs_data_get_int(dados, "caixa");
+				if (obs_data_has_user_value(dados, "caixa_alinhamento"))
+					v.alinhamentoCaixa = (uint32_t)obs_data_get_int(dados, "caixa_alinhamento");
+				if (obs_data_has_user_value(dados, "cortar_na_caixa"))
+					v.cortarNaCaixa = obs_data_get_bool(dados, "cortar_na_caixa");
+				Transformar::aplicar(item, v);
+			} else if (acao == "recortar_alca") {
+				// O mesmo que Alt + arrastar a alça "alca" da prévia até (x, y), em pixels da tela vertical.
+				obs_sceneitem_force_update_transform(item);
+				matrix4 caixa;
+				obs_sceneitem_get_box_transform(item, &caixa);
+				vec2 pos;
+				obs_sceneitem_get_pos(item, &pos);
+				obs_sceneitem_crop recorte;
+				obs_sceneitem_get_crop(item, &recorte);
+				vec3 ponto;
+				vec3_set(&ponto, (float)obs_data_get_double(dados, "x"), (float)obs_data_get_double(dados, "y"), 0);
+				Transformar::recortarPorAlca(item, (int)obs_data_get_int(dados, "alca"), caixa, pos, recorte, ponto);
+			} else {
+				ok = false;
+				obs_data_set_string(r, "erro", "ação desconhecida");
+			}
+			obs_data_set_bool(r, "ok", ok);
+		});
+	});
 	registrar("gravar_vertical", [](obs_data_t *q, obs_data_t *r, void *) {
 		const bool ligar = obs_data_get_bool(q, "ligar");
 		naInterface([=] {
@@ -364,6 +472,8 @@ static void aoEvento(enum obs_frontend_event e, void *)
 	case OBS_FRONTEND_EVENT_FINISHED_LOADING:
 		g_gerente->carregarPerfil();
 		g_chat->ligar();
+		// Versão nova no GitHub: olha uns segundos depois de abrir, para não atrasar o OBS.
+		QTimer::singleShot(5000, g_atualizacao, [] { g_atualizacao->verificar(); });
 		// O OBS deixa painéis de plugins escondidos; na primeira vez, mostra o nosso.
 		if (ConfigVertical c = g_gerente->vertical().config(); !c.apresentado) {
 			c.apresentado = true;
@@ -447,6 +557,7 @@ bool obs_module_load(void)
 	// Sem pai: o módulo é quem cria e apaga, antes de a DLL sair da memória.
 	g_gerente = new Gerente;
 	auto *janela = static_cast<QMainWindow *>(obs_frontend_get_main_window());
+	g_atualizacao = new Atualizacao;
 	g_lives = new PainelLives(g_gerente, janela);
 	g_vertical = new PainelVertical(g_gerente, janela);
 	obs_frontend_add_dock_by_id("onall-lives", "OnALL OBS", g_lives);
@@ -519,6 +630,8 @@ void obs_module_unload(void)
 	g_painelChat = nullptr;
 	delete g_overlay;
 	g_overlay = nullptr;
+	delete g_atualizacao;
+	g_atualizacao = nullptr;
 	delete g_chat; // usa as contas do gerente
 	g_chat = nullptr;
 	delete g_gerente;

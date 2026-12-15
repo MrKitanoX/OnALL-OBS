@@ -298,6 +298,16 @@ void Config::gravarSomDoChat(bool ligado)
 	gravar(caminhoGlobal("chat.json"), o);
 }
 
+QJsonObject Config::lerAtualizacao()
+{
+	return ler(caminhoGlobal("atualizacao.json"));
+}
+
+void Config::gravarAtualizacao(const QJsonObject &o)
+{
+	gravar(caminhoGlobal("atualizacao.json"), o);
+}
+
 bool Config::chatDoYoutube()
 {
 	return ler(caminhoGlobal("chat.json"))["youtube"].toBool(false);

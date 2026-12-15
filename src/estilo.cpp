@@ -215,6 +215,10 @@ QString Estilo::folha()
 #mlEtiqueta { font-size: 10px; font-weight: 700; color: white; background: #6C55F5;
 	border-radius: 7px; padding: 1px 6px; }
 #mlRolagem, #mlMiolo { background: transparent; border: none; }
+#mlAviso { background: rgba(108,85,245,0.16); border: 1px solid rgba(142,124,255,0.55); border-radius: 10px; }
+#mlAviso QLabel { background: transparent; font-size: 12px; }
+QPushButton#mlAvisoFechar { background: transparent; border: none; color: #A3A6B4; font-size: 13px; padding: 2px 6px; }
+QPushButton#mlAvisoFechar:hover { color: white; }
 
 QPushButton#mlPrincipal { background: #6C55F5; color: white; border: none; border-radius: 10px; padding: 9px 14px;
 	font-weight: 700; min-height: 18px; }

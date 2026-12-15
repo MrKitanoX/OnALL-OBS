@@ -12,6 +12,8 @@ Site: [mrkitanox.github.io/OnALL-OBS](https://mrkitanox.github.io/OnALL-OBS/) ·
 
 Baixe o instalador em [Releases](https://github.com/MrKitanoX/OnALL-OBS/releases/latest), feche o OBS e rode o arquivo.
 
+Quando sai uma versão nova, o painel **OnALL OBS** mostra um aviso com o botão **Baixar**. O plugin consulta a página de versões do GitHub no máximo uma vez por dia, sem enviar nenhum dado seu. O **X** esconde o aviso até a versão seguinte.
+
 Já usava o **MultiLive**, o nome antigo deste plugin? O instalador remove o MultiLive e o OnALL OBS traz sozinho as contas, plataformas, tela vertical e ajustes.
 
 ## Começar
@@ -53,6 +55,8 @@ TikTok, Instagram, X e Steam funcionam com a chave colada. Facebook e Trovo tamb
 
 O botão **Vertical** abre uma segunda tela, com cenas próprias. Dá para copiar uma cena do OBS, arrastar e redimensionar as fontes, gravar em MP4 e salvar clipes dos últimos segundos.
 
+Clique com o botão direito numa fonte da prévia vertical para o menu **Transformar**, com as mesmas opções do OBS: editar posição, rotação, tamanho, caixa delimitadora e recorte (Ctrl+E), copiar e colar a transformação (Ctrl+Shift+C / Ctrl+Shift+V), redefinir (Ctrl+R), girar 90° para os dois lados ou 180°, espelhar, encaixar, esticar ou preencher a tela e centralizar. Também dá para trocar a escala de filtragem e recortar a fonte com Alt + arrastar uma alça.
+
 ## Chat
 
 O painel **OnALL Chat** junta numa lista só as mensagens da Twitch, do YouTube e do Kick das contas conectadas. Se ele não aparecer, abra pelo menu **Painéis**.
@@ -76,7 +80,7 @@ O painel **OnALL Chat** junta numa lista só as mensagens da Twitch, do YouTube 
 
 ## Stream Deck e programas externos
 
-Pelo obs-websocket, use `CallVendorRequest` com `vendorName: "onall"`. Pedidos: `estado`, `iniciar_todas`, `parar_todas`, `iniciar` e `parar` (com `id`), `definir_info` (`id`, `titulo`, `todas`), `ativar_vertical`, `copiar_cena`, `gravar_vertical`, `replay_vertical`, `salvar_clipe`. Chat: `chat_estado` (estado e últimas mensagens), `chat_enviar` (`texto`, e `plataformas` separadas por vírgula, vazio para todas), `chat_som` (`ligado`: true ou false; sem o campo, inverte), `chat_youtube` (liga ou desliga o chat do YouTube, do mesmo jeito), `chat_moderar` (`plataforma`, `id`, `autor_id`, `acao`: `apagar`, `silenciar` ou `banir`) e `chat_reiniciar`.
+Pelo obs-websocket, use `CallVendorRequest` com `vendorName: "onall"`. Pedidos: `estado`, `iniciar_todas`, `parar_todas`, `iniciar` e `parar` (com `id`), `definir_info` (`id`, `titulo`, `todas`), `ativar_vertical`, `copiar_cena`, `vertical_transformar` (`fonte` e `acao`: `girar_horario`, `girar_anti_horario`, `girar_180`, `espelhar_horizontal`, `espelhar_vertical`, `encaixar`, `esticar`, `preencher`, `original`, `centralizar`, `centralizar_vertical`, `centralizar_horizontal`, `redefinir`, `copiar`, `colar` ou `definir`, com `x`, `y`, `rotacao`, `largura`, `altura`, `recorte_esquerda`, `recorte_direita`, `recorte_cima`, `recorte_baixo`), `gravar_vertical`, `replay_vertical`, `salvar_clipe`. Chat: `chat_estado` (estado e últimas mensagens), `chat_enviar` (`texto`, e `plataformas` separadas por vírgula, vazio para todas), `chat_som` (`ligado`: true ou false; sem o campo, inverte), `chat_youtube` (liga ou desliga o chat do YouTube, do mesmo jeito), `atualizacao_ignorar` (esconde o aviso de versão nova), `chat_moderar` (`plataforma`, `id`, `autor_id`, `acao`: `apagar`, `silenciar` ou `banir`) e `chat_reiniciar`.
 
 ## Licença
 

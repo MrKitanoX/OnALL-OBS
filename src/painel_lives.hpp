@@ -40,4 +40,7 @@ private:
 	QPushButton *todas_;
 	QHash<QString, Linha> linhas_;
 	QTimer relogio_;
+	QFrame *aviso_ = nullptr; // versão nova disponível
+	QLabel *avisoTexto_ = nullptr;
+	void mostrarAtualizacao();
 };

@@ -2,6 +2,7 @@
 
 #include "encoders.hpp"
 #include "estilo.hpp"
+#include "janela_transformar.hpp"
 #include "previa.hpp"
 
 #include <obs-frontend-api.h>
@@ -118,6 +119,7 @@ QWidget *PainelVertical::criarEditor()
 	previa_ = new Previa;
 	connect(previa_, &Previa::itemSelecionado, this, &PainelVertical::marcarSelecao);
 	connect(previa_, &Previa::menuPedido, this, &PainelVertical::menuFonte);
+	connect(previa_, &Previa::editarPedido, this, [this] { editarTransformacao(Cena::selecionado()); });
 	divisor->addWidget(previa_);
 
 	auto *baixo = new QWidget;
@@ -451,15 +453,54 @@ void PainelVertical::menuFonte(const QPoint &global)
 	}
 	obs_source_t *fonte = obs_sceneitem_get_source(item);
 	const bool travada = obs_sceneitem_locked(item);
-	auto ajuste = [&](const QString &texto, Cena::Ajuste a) {
-		QAction *acao = m.addAction(texto);
-		acao->setEnabled(!travada);
-		connect(acao, &QAction::triggered, this, [item, a] { Cena::ajustar(item, a); });
+	// Transformar: as mesmas opções do OBS, para a tela vertical.
+	QMenu *tr = m.addMenu("Transformar");
+	tr->setEnabled(!travada);
+	auto opcao = [&](QMenu *menu, const QString &texto, const QString &atalho, auto acao) {
+		QAction *a = menu->addAction(texto);
+		if (!atalho.isEmpty())
+			a->setShortcut(QKeySequence(atalho)); // só para mostrar; quem trata o teclado é a prévia
+		connect(a, &QAction::triggered, this, [item, acao] { acao(item); });
+		return a;
 	};
-	ajuste("Preencher a tela", Cena::Ajuste::Preencher);
+	opcao(tr, "Editar transformação…", "Ctrl+E", [this](obs_sceneitem_t *i) { editarTransformacao(i); });
+	opcao(tr, "Copiar transformação", "Ctrl+Shift+C", [](obs_sceneitem_t *i) { Transformar::copiar(i); });
+	opcao(tr, "Colar transformação", "Ctrl+Shift+V", [](obs_sceneitem_t *i) { Transformar::colar(i); })
+		->setEnabled(Transformar::temCopia());
+	opcao(tr, "Redefinir transformação", "Ctrl+R", [](obs_sceneitem_t *i) { Transformar::redefinir(i); });
+	tr->addSeparator();
+	opcao(tr, "Girar 90° no sentido horário", {}, [](obs_sceneitem_t *i) { Transformar::girar(i, 90); });
+	opcao(tr, "Girar 90° no sentido anti-horário", {}, [](obs_sceneitem_t *i) { Transformar::girar(i, -90); });
+	opcao(tr, "Girar 180°", {}, [](obs_sceneitem_t *i) { Transformar::girar(i, 180); });
+	tr->addSeparator();
+	opcao(tr, "Espelhar na horizontal", {}, [](obs_sceneitem_t *i) { Transformar::espelhar(i, true); });
+	opcao(tr, "Espelhar na vertical", {}, [](obs_sceneitem_t *i) { Transformar::espelhar(i, false); });
+	tr->addSeparator();
+	auto ajuste = [&](const QString &texto, Cena::Ajuste a) {
+		opcao(tr, texto, {}, [a](obs_sceneitem_t *i) { Cena::ajustar(i, a); });
+	};
 	ajuste("Encaixar na tela", Cena::Ajuste::Encaixar);
-	ajuste("Centralizar", Cena::Ajuste::Centralizar);
+	ajuste("Esticar na tela", Cena::Ajuste::Esticar);
+	ajuste("Preencher a tela (corta o que sobra)", Cena::Ajuste::Preencher);
 	ajuste("Tamanho original", Cena::Ajuste::Original);
+	tr->addSeparator();
+	ajuste("Centralizar na tela", Cena::Ajuste::Centralizar);
+	ajuste("Centralizar na vertical", Cena::Ajuste::CentralizarVertical);
+	ajuste("Centralizar na horizontal", Cena::Ajuste::CentralizarHorizontal);
+
+	// Escala de filtragem: como a fonte fica ao ser aumentada ou reduzida.
+	QMenu *filtro = m.addMenu("Escala de filtragem");
+	const enum obs_scale_type atual = obs_sceneitem_get_scale_filter(item);
+	const QList<QPair<QString, enum obs_scale_type>> filtros = {
+		{"Desativada", OBS_SCALE_DISABLE}, {"Ponto", OBS_SCALE_POINT},     {"Bicúbica", OBS_SCALE_BICUBIC},
+		{"Bilinear", OBS_SCALE_BILINEAR},  {"Lanczos", OBS_SCALE_LANCZOS}, {"Área", OBS_SCALE_AREA}};
+	for (const auto &fi : filtros) {
+		QAction *a = filtro->addAction(fi.first);
+		a->setCheckable(true);
+		a->setChecked(fi.second == atual);
+		const enum obs_scale_type tipo = fi.second;
+		connect(a, &QAction::triggered, this, [item, tipo] { obs_sceneitem_set_scale_filter(item, tipo); });
+	}
 	m.addSeparator();
 	connect(m.addAction(travada ? "Destravar" : "Travar posição"), &QAction::triggered, this,
 		[item, travada] { obs_sceneitem_set_locked(item, !travada); });
@@ -470,6 +511,15 @@ void PainelVertical::menuFonte(const QPoint &global)
 	m.addSeparator();
 	connect(m.addAction("Remover desta cena"), &QAction::triggered, this, &PainelVertical::removerFonte);
 	m.exec(global);
+	remontarFontes();
+}
+
+void PainelVertical::editarTransformacao(obs_sceneitem_t *item)
+{
+	if (!item || obs_sceneitem_locked(item))
+		return;
+	JanelaTransformar j(item, this);
+	j.exec();
 	remontarFontes();
 }
 

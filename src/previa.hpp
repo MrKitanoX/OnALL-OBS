@@ -20,6 +20,7 @@ public:
 signals:
 	void itemSelecionado();
 	void menuPedido(const QPoint &global);
+	void editarPedido(); // Ctrl+E: abrir "Editar transformação"
 
 protected:
 	QPaintEngine *paintEngine() const override { return nullptr; }
@@ -54,6 +55,8 @@ private:
 	vec2 pos0_{}, escala0_{}, caixa0_{};
 	matrix4 matriz0_{};
 	obs_bounds_type limite0_ = OBS_BOUNDS_NONE;
+	obs_sceneitem_crop recorte0_{};
+	bool recortando_ = false; // Alt + arrastar uma alça corta a fonte
 };
 
 namespace Cena {
@@ -62,6 +65,6 @@ OBSSourceAutoRelease fonte();
 OBSSceneItem selecionado();
 void selecionar(obs_sceneitem_t *item);
 QList<OBSSceneItem> itens(); // de cima para baixo
-enum class Ajuste { Encaixar, Preencher, Centralizar, Original };
+enum class Ajuste { Encaixar, Preencher, Esticar, Centralizar, CentralizarHorizontal, CentralizarVertical, Original };
 void ajustar(obs_sceneitem_t *item, Ajuste a);
 }

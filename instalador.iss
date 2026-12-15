@@ -1,5 +1,5 @@
 ; Uso: ISCC instalador.iss   (teste sem administrador: ISCC /DTESTE instalador.iss)
-#define Versao "0.3.2"
+#define Versao "0.3.3"
 [Setup]
 #ifdef TESTE
 AppId=OnALLOBSTeste
